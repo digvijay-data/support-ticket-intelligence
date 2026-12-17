@@ -1,0 +1,344 @@
+{
+  "dataset": {
+    "n_tickets": 8000,
+    "n_train": 6400,
+    "n_test": 1600,
+    "categories": 8
+  },
+  "category": {
+    "best_model": "TF-IDF (word+char) + Linear SVM",
+    "models": {
+      "TF-IDF + Complement NB": {
+        "accuracy": 0.94,
+        "macro_f1": 0.9336,
+        "weighted_f1": 0.9397,
+        "latency_ms_per_ticket": 0.016,
+        "train_seconds": 0.18
+      },
+      "TF-IDF + Logistic Regression": {
+        "accuracy": 0.9469,
+        "macro_f1": 0.9395,
+        "weighted_f1": 0.9466,
+        "latency_ms_per_ticket": 0.141,
+        "train_seconds": 6.12
+      },
+      "TF-IDF (word+char) + Linear SVM": {
+        "accuracy": 0.9544,
+        "macro_f1": 0.9478,
+        "weighted_f1": 0.9541,
+        "latency_ms_per_ticket": 0.109,
+        "train_seconds": 2.12
+      }
+    },
+    "per_class": {
+      "Billing & Payments": {
+        "precision": 0.9554,
+        "recall": 0.9662,
+        "f1-score": 0.9607,
+        "support": 266.0
+      },
+      "Technical Issue": {
+        "precision": 0.9478,
+        "recall": 0.9604,
+        "f1-score": 0.954,
+        "support": 227.0
+      },
+      "Account & Login": {
+        "precision": 0.9375,
+        "recall": 0.9375,
+        "f1-score": 0.9375,
+        "support": 176.0
+      },
+      "Shipping & Delivery": {
+        "precision": 0.9558,
+        "recall": 0.9774,
+        "f1-score": 0.9665,
+        "support": 310.0
+      },
+      "Refund & Returns": {
+        "precision": 0.9449,
+        "recall": 0.9717,
+        "f1-score": 0.9581,
+        "support": 247.0
+      },
+      "Product Inquiry": {
+        "precision": 0.9636,
+        "recall": 0.9521,
+        "f1-score": 0.9578,
+        "support": 167.0
+      },
+      "Feature Request": {
+        "precision": 0.9844,
+        "recall": 0.8077,
+        "f1-score": 0.8873,
+        "support": 78.0
+      },
+      "Bug Report": {
+        "precision": 0.976,
+        "recall": 0.9457,
+        "f1-score": 0.9606,
+        "support": 129.0
+      }
+    }
+  },
+  "priority": {
+    "accuracy": 0.5506,
+    "macro_f1": 0.5498,
+    "weighted_f1": 0.5463,
+    "latency_ms_per_ticket": 0.044,
+    "within_one_level": 0.9431,
+    "urgent_recall": 0.6471
+  },
+  "sentiment": {
+    "mae": 0.1955,
+    "correlation": 0.6484,
+    "label_accuracy": 0.71
+  },
+  "sla_breach": {
+    "roc_auc": 0.7548,
+    "accuracy": 0.7006,
+    "f1": 0.6134,
+    "base_breach_rate": 0.4094
+  },
+  "topics": [
+    {
+      "topic": 0,
+      "terms": [
+        "payment",
+        "charged twice",
+        "invoice",
+        "charged",
+        "twice",
+        "deducted",
+        "money deducted",
+        "got"
+      ],
+      "share": 0.1192
+    },
+    {
+      "topic": 1,
+      "terms": [
+        "app",
+        "website",
+        "error",
+        "working",
+        "tablet",
+        "tablet app",
+        "slow",
+        "android"
+      ],
+      "share": 0.17
+    },
+    {
+      "topic": 2,
+      "terms": [
+        "refund",
+        "received",
+        "status",
+        "refund status",
+        "completed bank",
+        "completed",
+        "shows completed",
+        "bank says"
+      ],
+      "share": 0.0654
+    },
+    {
+      "topic": 3,
+      "terms": [
+        "ago",
+        "days ago",
+        "arrived",
+        "ago arrived",
+        "supposed",
+        "order supposed",
+        "supposed delivered",
+        "delivered days"
+      ],
+      "share": 0.0512
+    },
+    {
+      "topic": 4,
+      "terms": [
+        "soon",
+        "resolve",
+        "resolve soon",
+        "soon possible",
+        "possible",
+        "kindly resolve",
+        "kindly",
+        "order"
+      ],
+      "share": 0.0984
+    },
+    {
+      "topic": 5,
+      "terms": [
+        "account",
+        "email",
+        "locked",
+        "account locked",
+        "help",
+        "password",
+        "login",
+        "account help"
+      ],
+      "share": 0.1003
+    },
+    {
+      "topic": 6,
+      "terms": [
+        "return",
+        "pickup",
+        "return pickup",
+        "cancelled",
+        "order cancelled",
+        "cancelled twice",
+        "pickup order",
+        "twice courier"
+      ],
+      "share": 0.0679
+    },
+    {
+      "topic": 7,
+      "terms": [
+        "delivery",
+        "order",
+        "shows",
+        "order shows",
+        "came",
+        "days came",
+        "delivery days",
+        "shows delivery"
+      ],
+      "share": 0.1283
+    },
+    {
+      "topic": 8,
+      "terms": [
+        "change",
+        "want change",
+        "want",
+        "plan",
+        "emi plan",
+        "change emi",
+        "shown",
+        "plan charged"
+      ],
+      "share": 0.0429
+    },
+    {
+      "topic": 9,
+      "terms": [
+        "stock",
+        "stock stock",
+        "product",
+        "warranty",
+        "stock days",
+        "original",
+        "results",
+        "filter"
+      ],
+      "share": 0.1565
+    }
+  ],
+  "top_terms": {
+    "Account & Login": [
+      "it also",
+      "also the",
+      "permanently also",
+      "use also",
+      "changed also",
+      "account",
+      "login",
+      "account also",
+      "login problem",
+      "account help"
+    ],
+    "Billing & Payments": [
+      "shown also",
+      "step also",
+      "bill also",
+      "confirmed also",
+      "payment issue",
+      "reminder also",
+      "failed also",
+      "twice hi",
+      "days order",
+      "yet also"
+    ],
+    "Bug Report": [
+      "issue on",
+      "bug",
+      "cart also",
+      "product also",
+      "amount also",
+      "team bug",
+      "bug also",
+      "glitch",
+      "support when",
+      "locked hey"
+    ],
+    "Feature Request": [
+      "also payment",
+      "this regards",
+      "suggestion",
+      "idea",
+      "quickly please",
+      "there please",
+      "it also",
+      "us also",
+      "urgent not",
+      "feedback"
+    ],
+    "Product Inquiry": [
+      "also the",
+      "is the",
+      "warranty",
+      "specifications also",
+      "days also",
+      "page kindly",
+      "site also",
+      "banking also",
+      "help dear",
+      "query hi"
+    ],
+    "Refund & Returns": [
+      "pickup also",
+      "take also",
+      "back also",
+      "refund also",
+      "refund",
+      "return",
+      "unused also",
+      "replacement",
+      "hi why",
+      "also is"
+    ],
+    "Shipping & Delivery": [
+      "came also",
+      "torn also",
+      "order not",
+      "home also",
+      "weekend also",
+      "package",
+      "serviceable also",
+      "courier",
+      "is my",
+      "courier issue"
+    ],
+    "Technical Issue": [
+      "on also",
+      "app",
+      "app also",
+      "load also",
+      "error",
+      "error on",
+      "morning the",
+      "support notifications",
+      "also why",
+      "there the"
+    ]
+  },
+  "train_seconds_total": 17.6
+}
