@@ -12,13 +12,19 @@ An end-to-end NLP + LLM system that reads customer-support tickets and, in milli
 
 It comes with a Streamlit app, a FastAPI service, notebooks, tests and CI.
 
+[![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://support-ticket-intelligence.streamlit.app)
 [![CI](https://github.com/digvijay-data/support-ticket-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/digvijay-data/support-ticket-intelligence/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-orange)
 ![Streamlit](https://img.shields.io/badge/app-Streamlit-red)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-![Ticket triage screen](docs/screenshots/02_triage_result.png)
+<p align="center"><img src="docs/demo.gif" alt="Demo: triaging tickets in the app" width="900"></p>
+
+**🔗 Live demo:** <https://support-ticket-intelligence.streamlit.app> (hosted on Streamlit Community Cloud, runs in offline mode; see [deployment guide](docs/DEPLOYMENT.md))
+
+### Contents
+[Business problem](#why-this-matters) · [How it works](#how-it-works) · [Tech stack](#tech-stack) · [Results](#results) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Quick start](#quick-start) · [Dataset](#dataset) · [Project structure](#project-structure)
 
 ---
 
@@ -36,6 +42,36 @@ Support teams lose hours every day reading, tagging and routing tickets by hand,
 | SLA breaches hurt CSAT (about 1 point lower in this data) | Predicts breach risk at ticket creation so leads can act early |
 | Agents write the same replies again and again | LLM drafts a context-aware reply and next steps for the agent to review |
 | Repeated issues go unnoticed | Similar-ticket search and topic discovery surface recurring problems |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["📨 New ticket<br/>(email, chat, WhatsApp, form)"] --> B["🧹 Clean & mask<br/>order ids, amounts, PII"]
+    B --> C["🏷️ Classify<br/>category + priority + sentiment"]
+    C --> D["🚨 Assess risk<br/>SLA breach + escalation signals"]
+    D --> E["🧭 Route<br/>to the right team"]
+    E --> F["🧠 Agent brief<br/>summary, next steps, draft reply"]
+    F --> G["👩‍💼 Agent reviews & sends"]
+```
+
+1. **Input:** a ticket arrives with its text, the customer's tier and the channel (one at a time in the app or API, or thousands at once from a CSV).
+2. **Understand:** NLP models predict the category, priority and sentiment, and rule-based checks flag fraud, legal threats, churn risk and privacy issues.
+3. **Prioritise:** an escalation score and an SLA-breach probability decide what goes to the top of the queue.
+4. **Act:** the ticket is routed to the right team with an agent brief and a draft reply (written by Claude, or by templates when offline), plus similar past tickets showing how they were resolved.
+5. **Learn:** the insights dashboard shows volume trends, SLA performance, CSAT impact and emerging topics for support leads.
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Language | Python 3.12 |
+| Data & analysis | pandas, NumPy, Jupyter |
+| Machine learning / NLP | scikit-learn (TF-IDF, Linear SVM, Logistic Regression, Ridge, HistGradientBoosting, NMF topic modelling, k-NN similarity) |
+| LLM | Claude via the official `anthropic` SDK, structured outputs with Pydantic |
+| App & visualisation | Streamlit, Plotly, Matplotlib |
+| API | FastAPI, Uvicorn, Pydantic validation |
+| Quality & delivery | pytest (24 tests), Ruff, GitHub Actions CI, Docker, Streamlit Community Cloud |
 
 ## Results
 
@@ -79,7 +115,7 @@ Inference takes about 0.1 ms per ticket for classification, and the full trainin
 ## Screenshots
 
 All screenshots are from the running app and API (offline mode, no API key), captured with
-`scripts/capture_screenshots.py`.
+`scripts/capture_screenshots.py` (the GIF above comes from `scripts/make_demo_gif.py`).
 
 **1. Triage a ticket: angry double-charge complaint.** Category, priority, sentiment, routing, escalation signals, agent brief, draft reply and similar past tickets.
 
@@ -128,6 +164,8 @@ flowchart LR
     K & L & I --> M[Streamlit app / FastAPI]
 ```
 
+A PNG version of this diagram (for slides or proposals) is in [`docs/architecture.png`](docs/architecture.png), and the workflow above is in [`docs/workflow.png`](docs/workflow.png).
+
 ### LLM layer (optional, fails safe)
 
 `src/ticket_intel/llm.py` calls Claude through the official `anthropic` SDK using **structured outputs**
@@ -158,6 +196,13 @@ The app trains the models automatically on first launch if `models/` is empty, s
 
 **Optional: turn on the LLM.** Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`, or paste a key
 into the app's sidebar (it is kept only for that session).
+
+**Try batch triage:** in the app's *Batch triage* tab, upload [`data/sample_upload.csv`](data/sample_upload.csv)
+(30 unlabelled tickets) or your own CSV with a `description` column.
+
+### Deploy your own live demo
+
+Free on Streamlit Community Cloud in about 2 minutes: see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ### REST API
 
@@ -237,9 +282,11 @@ training script.
 │   ├── pipeline.py             # TicketIntelligence: single + batch inference
 │   ├── plots.py                # report figures
 │   └── train.py                # training entry point
-├── scripts/capture_screenshots.py  # regenerates docs/screenshots
+├── scripts/                    # capture_screenshots.py, make_demo_gif.py
+├── docs/                       # screenshots, demo.gif, architecture.png, workflow.png, DATA_CARD.md, DEPLOYMENT.md
 ├── notebooks/                  # 01_eda.ipynb, 02_modeling.ipynb (executed, with outputs)
-├── data/tickets.csv            # 8,000 synthetic tickets
+├── data/tickets.csv            # 8,000 synthetic tickets (labelled)
+├── data/sample_upload.csv      # 30 unlabelled tickets to try batch triage
 ├── reports/                    # metrics.json + figures
 ├── tests/                      # pytest suite
 ├── Dockerfile, Makefile, .github/workflows/ci.yml

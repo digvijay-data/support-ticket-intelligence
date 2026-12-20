@@ -70,6 +70,14 @@ st.markdown("""<style>
 .card .sub{font-size:.8rem;color:#666}
 </style>""", unsafe_allow_html=True)
 
+# Streamlit Community Cloud: secrets -> environment, so the LLM layer picks them up
+try:
+    for _k in ("ANTHROPIC_API_KEY", "TICKET_INTEL_MODEL"):
+        if _k in st.secrets and not os.getenv(_k):
+            os.environ[_k] = str(st.secrets[_k])
+except Exception:  # no secrets file locally; secrets are optional
+    pass
+
 engine = load_engine()
 
 # ------------------------------------------------------------------ sidebar
@@ -164,6 +172,8 @@ with tab_triage:
 with tab_batch:
     st.write("Upload a CSV with a `description` column (optional: `subject`, `customer_tier`, `channel`, "
              "`created_at`). Or try it on 200 sample tickets.")
+    st.download_button("Download a sample CSV to try", (ROOT / "data" / "sample_upload.csv").read_bytes(),
+                       "sample_upload.csv", "text/csv")
     up = st.file_uploader("CSV file", type="csv")
     use_sample = st.button("Use 200 sample tickets")
     batch = None
