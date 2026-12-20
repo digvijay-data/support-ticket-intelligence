@@ -10,7 +10,7 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.compose import ColumnTransformer
 from sklearn.decomposition import NMF
 from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import (
     accuracy_score,
@@ -213,6 +213,16 @@ class SimilarTicketIndex:
         return out
 
 
+_STOP = ENGLISH_STOP_WORDS | {"hi", "hello", "hey", "dear", "pls", "please", "kindly", "thanks", "thank",
+                              "regards", "team", "good", "morning", "help", "asap", "possible", "soon", "day", "days",
+                              "namaste", "concern", "support", "worst", "pathetic", "totally", "snn", "came", "send"}
+
+
+def _is_meaningful(term: str) -> bool:
+    """Keep single, content-bearing words (bigrams mostly echo multi-topic noise)."""
+    return " " not in term and not term.startswith("_") and term not in _STOP and len(term) > 2
+
+
 def top_terms_per_class(pipe: Pipeline, n: int = 10) -> dict[str, list[str]]:
     """Explainability: strongest positive word features per category (LogReg / SVM pipelines)."""
     clf = pipe.named_steps["clf"]
@@ -230,9 +240,14 @@ def top_terms_per_class(pipe: Pipeline, n: int = 10) -> dict[str, list[str]]:
     else:
         names = feats.get_feature_names_out()
         word_n = len(names)
+    # Ignore rare words (typos): keep words seen in at least ~25 tickets.
+    word_vec = feats.transformer_list[0][1] if isinstance(feats, FeatureUnion) else feats
+    idf = word_vec.idf_
+    n_docs_plus1 = (1 + word_vec.min_df) * np.exp(idf.max() - 1)  # idf.max() belongs to a min_df word
+    common = idf <= np.log(n_docs_plus1 / 26) + 1
     out = {}
     for c, row in zip(classes, coefs):
-        word_row = row[:word_n]
+        word_row = np.where(common, row[:word_n], -np.inf)
         top = np.argsort(word_row)[::-1]
-        out[c] = [names[i] for i in top if not names[i].startswith("_")][:n]
+        out[c] = [names[i] for i in top if _is_meaningful(names[i])][:n]
     return out

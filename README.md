@@ -18,7 +18,7 @@ It comes with a Streamlit app, a FastAPI service, notebooks, tests and CI.
 ![Streamlit](https://img.shields.io/badge/app-Streamlit-red)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-![Ticket triage screen](docs/images/triage.png)
+![Ticket triage screen](docs/screenshots/02_triage_result.png)
 
 ---
 
@@ -76,8 +76,39 @@ Inference takes about 0.1 ms per ticket for classification, and the full trainin
 |---|---|---|
 | Paste any ticket and get category, priority, sentiment, routing, SLA risk, escalation signals, an agent brief, a draft reply and similar past tickets. | Upload a CSV (or use 200 sample tickets) to get an escalation queue sorted by risk, with a CSV download. | KPIs, volume trends, SLA breach rates by category and channel, CSAT impact and discovered topics. |
 
-![Batch triage](docs/images/batch.png)
-![Support insights dashboard](docs/images/insights.png)
+## Screenshots
+
+All screenshots are from the running app and API (offline mode, no API key), captured with
+`scripts/capture_screenshots.py`.
+
+**1. Triage a ticket: angry double-charge complaint.** Category, priority, sentiment, routing, escalation signals, agent brief, draft reply and similar past tickets.
+
+![Triage result](docs/screenshots/02_triage_result.png)
+
+**2. Security escalation: account takeover.** The fraud signal fires and the ticket is routed to Trust & Safety as Urgent. Model details show the class probabilities.
+
+![Security escalation](docs/screenshots/03_security_escalation.png)
+
+**3. Batch triage.** 200 tickets scored at once and sorted into an escalation queue, with CSV download.
+
+![Batch triage](docs/screenshots/04_batch_triage.png)
+
+**4. Support insights dashboard.** KPIs, monthly volume, SLA breach by category, resolution time by channel, CSAT impact and discovered topics.
+
+![Support insights](docs/screenshots/05_support_insights.png)
+
+**5. Model performance.** Model comparison, confusion matrices, per-class F1, SLA heatmap and the most predictive words per category.
+
+![Model performance](docs/screenshots/06_model_performance.png)
+
+**6. REST API (FastAPI / Swagger UI)** and a live call to `/v1/tickets/analyze`.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/07_api_docs.png" alt="API docs"></td>
+<td width="50%"><img src="docs/screenshots/08_api_response.png" alt="API response"></td>
+</tr>
+</table>
 
 ## Architecture
 
@@ -206,6 +237,7 @@ training script.
 │   ├── pipeline.py             # TicketIntelligence: single + batch inference
 │   ├── plots.py                # report figures
 │   └── train.py                # training entry point
+├── scripts/capture_screenshots.py  # regenerates docs/screenshots
 ├── notebooks/                  # 01_eda.ipynb, 02_modeling.ipynb (executed, with outputs)
 ├── data/tickets.csv            # 8,000 synthetic tickets
 ├── reports/                    # metrics.json + figures

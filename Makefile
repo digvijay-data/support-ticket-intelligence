@@ -19,7 +19,7 @@ test:
 	pytest -q
 
 lint:
-	ruff check src app api tests
+	ruff check src app api tests scripts
 
 notebooks:
 	cd notebooks && jupyter nbconvert --to notebook --execute --inplace *.ipynb

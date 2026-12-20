@@ -12,22 +12,22 @@
         "accuracy": 0.94,
         "macro_f1": 0.9336,
         "weighted_f1": 0.9397,
-        "latency_ms_per_ticket": 0.016,
-        "train_seconds": 0.18
+        "latency_ms_per_ticket": 0.015,
+        "train_seconds": 0.17
       },
       "TF-IDF + Logistic Regression": {
         "accuracy": 0.9469,
         "macro_f1": 0.9395,
         "weighted_f1": 0.9466,
-        "latency_ms_per_ticket": 0.141,
-        "train_seconds": 6.12
+        "latency_ms_per_ticket": 0.126,
+        "train_seconds": 6.95
       },
       "TF-IDF (word+char) + Linear SVM": {
         "accuracy": 0.9544,
         "macro_f1": 0.9478,
         "weighted_f1": 0.9541,
-        "latency_ms_per_ticket": 0.109,
-        "train_seconds": 2.12
+        "latency_ms_per_ticket": 0.105,
+        "train_seconds": 1.68
       }
     },
     "per_class": {
@@ -244,101 +244,101 @@
   ],
   "top_terms": {
     "Account & Login": [
-      "it also",
-      "also the",
-      "permanently also",
-      "use also",
-      "changed also",
       "account",
       "login",
-      "account also",
-      "login problem",
-      "account help"
+      "email",
+      "forgot",
+      "security",
+      "number",
+      "placed",
+      "registered",
+      "sign",
+      "permanently"
     ],
     "Billing & Payments": [
-      "shown also",
-      "step also",
-      "bill also",
-      "confirmed also",
-      "payment issue",
-      "reminder also",
-      "failed also",
-      "twice hi",
-      "days order",
-      "yet also"
+      "billing",
+      "invoice",
+      "payment",
+      "emi",
+      "deducted",
+      "charged",
+      "credited",
+      "upi",
+      "declined",
+      "plan"
     ],
     "Bug Report": [
-      "issue on",
       "bug",
-      "cart also",
-      "product also",
-      "amount also",
-      "team bug",
-      "bug also",
       "glitch",
-      "support when",
-      "locked hey"
+      "cart",
+      "wrong",
+      "report",
+      "displayed",
+      "issue",
+      "date",
+      "overlaps",
+      "page"
     ],
     "Feature Request": [
-      "also payment",
-      "this regards",
       "suggestion",
       "idea",
-      "quickly please",
-      "there please",
-      "it also",
-      "us also",
-      "urgent not",
-      "feedback"
+      "feedback",
+      "needs",
+      "feature",
+      "compare",
+      "request",
+      "shopping",
+      "split",
+      "easier"
     ],
     "Product Inquiry": [
-      "also the",
-      "is the",
       "warranty",
-      "specifications also",
-      "days also",
-      "page kindly",
-      "site also",
-      "banking also",
-      "help dear",
-      "query hi"
+      "question",
+      "stock",
+      "installation",
+      "offers",
+      "details",
+      "product",
+      "bank",
+      "original",
+      "offer"
     ],
     "Refund & Returns": [
-      "pickup also",
-      "take also",
-      "back also",
-      "refund also",
       "refund",
       "return",
-      "unused also",
       "replacement",
-      "hi why",
-      "also is"
+      "cancelled",
+      "pickup",
+      "returned",
+      "processed",
+      "defective",
+      "exchange",
+      "long"
     ],
     "Shipping & Delivery": [
-      "came also",
-      "torn also",
-      "order not",
-      "home also",
-      "weekend also",
       "package",
-      "serviceable also",
       "courier",
-      "is my",
-      "courier issue"
+      "delivery",
+      "shipping",
+      "updated",
+      "arrived",
+      "tracking",
+      "pin",
+      "received",
+      "agent"
     ],
     "Technical Issue": [
-      "on also",
       "app",
-      "app also",
-      "load also",
       "error",
-      "error on",
-      "morning the",
-      "support notifications",
-      "also why",
-      "there the"
+      "slow",
+      "website",
+      "crash",
+      "technical",
+      "working",
+      "open",
+      "photos",
+      "tablet"
     ]
   },
-  "train_seconds_total": 17.6
+  "train_seconds_total": 16.9
 }

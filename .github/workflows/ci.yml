@@ -22,7 +22,7 @@ jobs:
           pip install -r requirements-dev.txt
           pip install -e .
       - name: Lint
-        run: ruff check src app api tests
+        run: ruff check src app api tests scripts
       - name: Train models
         run: python -m ticket_intel.train --no-figures
       - name: Test
