@@ -1,0 +1,116 @@
+{
+  "dataset": "BANKING77, official split",
+  "test_messages": 3080,
+  "intents": 77,
+  "accuracy": 0.9097,
+  "top3_accuracy": 0.9711,
+  "target_accuracy": 0.97,
+  "threshold": 0.821,
+  "automated_share": 0.8601,
+  "automated_accuracy": 0.9694,
+  "handed_off_accuracy": 0.5429,
+  "off_topic_handed_off": 0.796,
+  "ms_per_message": 0.06,
+  "curve": [
+    {
+      "min_confidence": 0.0,
+      "automated_share": 1.0,
+      "accuracy": 0.9097
+    },
+    {
+      "min_confidence": 0.05,
+      "automated_share": 1.0,
+      "accuracy": 0.9097
+    },
+    {
+      "min_confidence": 0.1,
+      "automated_share": 1.0,
+      "accuracy": 0.9097
+    },
+    {
+      "min_confidence": 0.15,
+      "automated_share": 1.0,
+      "accuracy": 0.9097
+    },
+    {
+      "min_confidence": 0.2,
+      "automated_share": 1.0,
+      "accuracy": 0.9097
+    },
+    {
+      "min_confidence": 0.25,
+      "automated_share": 1.0,
+      "accuracy": 0.9097
+    },
+    {
+      "min_confidence": 0.3,
+      "automated_share": 1.0,
+      "accuracy": 0.9097
+    },
+    {
+      "min_confidence": 0.35,
+      "automated_share": 0.9818,
+      "accuracy": 0.9213
+    },
+    {
+      "min_confidence": 0.4,
+      "automated_share": 0.9792,
+      "accuracy": 0.9221
+    },
+    {
+      "min_confidence": 0.45,
+      "automated_share": 0.9578,
+      "accuracy": 0.9339
+    },
+    {
+      "min_confidence": 0.5,
+      "automated_share": 0.9455,
+      "accuracy": 0.942
+    },
+    {
+      "min_confidence": 0.55,
+      "automated_share": 0.9218,
+      "accuracy": 0.9539
+    },
+    {
+      "min_confidence": 0.6,
+      "automated_share": 0.9218,
+      "accuracy": 0.9539
+    },
+    {
+      "min_confidence": 0.65,
+      "automated_share": 0.8929,
+      "accuracy": 0.9611
+    },
+    {
+      "min_confidence": 0.7,
+      "automated_share": 0.8925,
+      "accuracy": 0.9611
+    },
+    {
+      "min_confidence": 0.75,
+      "automated_share": 0.8883,
+      "accuracy": 0.9631
+    },
+    {
+      "min_confidence": 0.8,
+      "automated_share": 0.8607,
+      "accuracy": 0.9694
+    },
+    {
+      "min_confidence": 0.85,
+      "automated_share": 0.8166,
+      "accuracy": 0.9797
+    },
+    {
+      "min_confidence": 0.9,
+      "automated_share": 0.8107,
+      "accuracy": 0.9812
+    },
+    {
+      "min_confidence": 0.95,
+      "automated_share": 0.6909,
+      "accuracy": 0.9925
+    }
+  ]
+}

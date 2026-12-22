@@ -8,6 +8,7 @@ An end-to-end NLP + LLM system that reads customer-support tickets and, in milli
 - **predicts priority** and the **risk of breaching SLA**,
 - **scores sentiment** and raises **escalation signals** (fraud, legal threats, churn, privacy),
 - **routes** it to the right team and **finds similar past tickets**,
+- **understands real bank messages** across 77 intents and hands unsure ones to a person,
 - and uses **Claude** to write an **agent brief + draft reply**, falling back to a rule-based assistant when no API key is set.
 
 It comes with a Streamlit app, a FastAPI service, notebooks, tests and CI.
@@ -24,9 +25,33 @@ It comes with a Streamlit app, a FastAPI service, notebooks, tests and CI.
 **🔗 Live demo:** <https://support-ticket-intelligence.streamlit.app> (hosted on Streamlit Community Cloud, runs in offline mode; see [deployment guide](docs/DEPLOYMENT.md))
 
 ### Contents
-[Business problem](#why-this-matters) · [How it works](#how-it-works) · [Tech stack](#tech-stack) · [Results](#results) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Quick start](#quick-start) · [Dataset](#dataset) · [Project structure](#project-structure)
+[Real messages](#tested-on-real-customer-messages) · [Business problem](#why-this-matters) · [How it works](#how-it-works) · [Tech stack](#tech-stack) · [Results](#results-on-the-synthetic-shopnest-tickets) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Quick start](#quick-start) · [Dataset](#dataset) · [Project structure](#project-structure)
 
 ---
+
+## Tested on real customer messages
+
+The ShopNest inbox in this demo is synthetic. So version 2 adds a model trained and tested on **real messages**: [BANKING77](https://github.com/PolyAI-LDN/task-specific-datasets), 13,083 questions that customers sent to a bank, with 77 fine-grained intents such as *card arrival*, *charged twice* and *lost phone*.
+
+| On 3,080 unseen real messages | Result |
+|---|---:|
+| Accuracy over all messages, 77 intents | **91.0%** |
+| Right intent among the top 3 | 97.1% |
+| Handled automatically | **86%** of messages |
+| Accuracy on those | **96.9%** |
+| Accuracy on the 14% sent to a person | 54% |
+
+**It knows when to ask a human.** Each prediction comes with a calibrated confidence. The cut-off was set with cross-validation on the training messages so that automated answers are about 97% right, and it held on the test set. The messages it passes on are the ones it would often have got wrong.
+
+![Real bank messages tab](docs/screenshots/09_real_messages.png)
+
+**Known limit:** when fed 1,000 tickets from a different business (the ShopNest shop), it sent 80% to a person but still answered 20%. Use it on the kind of messages it was trained on, and retrain it on your own labelled tickets.
+
+```bash
+python -m ticket_intel.real_intents        # train and test, about 20 seconds
+curl -X POST localhost:8000/v1/intents -H "Content-Type: application/json" \
+     -d '{"messages": ["Why was I charged twice for the same payment?"]}'
+```
 
 ## Why this matters
 
@@ -71,9 +96,9 @@ flowchart LR
 | LLM | Claude via the official `anthropic` SDK, structured outputs with Pydantic |
 | App & visualisation | Streamlit, Plotly, Matplotlib |
 | API | FastAPI, Uvicorn, Pydantic validation |
-| Quality & delivery | pytest (24 tests), Ruff, GitHub Actions CI, Docker, Streamlit Community Cloud |
+| Quality & delivery | pytest (30 tests), Ruff, GitHub Actions CI, Docker, Streamlit Community Cloud |
 
-## Results
+## Results on the synthetic ShopNest tickets
 
 Evaluated on a stratified 20% hold-out set (1,600 tickets). All numbers come from
 [`reports/metrics.json`](reports/metrics.json), which `python -m ticket_intel.train` regenerates.
@@ -245,7 +270,7 @@ docker run -p 8501:8501 --env-file .env ticket-intel
 ### Tests
 
 ```bash
-pytest -q          # 24 tests: preprocessing, generator, signals, pipeline, LLM fallback, API
+pytest -q          # 30 tests: preprocessing, generator, signals, pipeline, LLM fallback, API
 ruff check src app api tests
 ```
 
@@ -274,6 +299,7 @@ training script.
 ├── app/streamlit_app.py        # Streamlit UI: triage, batch, insights, model performance
 ├── api/main.py                 # FastAPI service
 ├── src/ticket_intel/
+│   ├── real_intents.py         # 77 real-message intents + human hand-off
 │   ├── synthetic.py            # seeded, realistic ticket generator
 │   ├── preprocess.py           # cleaning, entity masking, PII masking
 │   ├── models.py               # category / priority / sentiment / SLA models, topics, similarity
@@ -285,6 +311,7 @@ training script.
 ├── scripts/                    # capture_screenshots.py, make_demo_gif.py
 ├── docs/                       # screenshots, demo.gif, architecture.png, workflow.png, DATA_CARD.md, DEPLOYMENT.md
 ├── notebooks/                  # 01_eda.ipynb, 02_modeling.ipynb (executed, with outputs)
+├── data/banking77/             # real bank messages (CC BY 4.0)
 ├── data/tickets.csv            # 8,000 synthetic tickets (labelled)
 ├── data/sample_upload.csv      # 30 unlabelled tickets to try batch triage
 ├── reports/                    # metrics.json + figures
@@ -301,7 +328,7 @@ training script.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The BANKING77 data in `data/banking77/` is by PolyAI (Casanueva et al., 2020), licensed CC BY 4.0.
 
 ---
 

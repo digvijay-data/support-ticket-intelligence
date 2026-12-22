@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ticket-intel"
-version = "1.0.0"
+version = "2.0.0"
 description = "Support Ticket Intelligence System: NLP triage + LLM agent assist for customer support"
 readme = "README.md"
 requires-python = ">=3.12"

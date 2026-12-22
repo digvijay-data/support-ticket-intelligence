@@ -17,6 +17,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from ticket_intel import real_intents
 from ticket_intel.llm import LLMAssistant
 from ticket_intel.pipeline import DEFAULT_ARTIFACTS, TicketIntelligence
 from ticket_intel.synthetic import CHANNELS, TIERS
@@ -50,6 +51,11 @@ def load_engine() -> TicketIntelligence:
         from ticket_intel.train import main as train_main
         train_main(["--no-figures"])
     return TicketIntelligence.load(DEFAULT_ARTIFACTS, llm=LLMAssistant())
+
+
+@st.cache_resource(show_spinner="Training the real-message model on first run (about 20 seconds)...")
+def load_intents() -> real_intents.IntentModel:
+    return real_intents.load_or_train()
 
 
 @st.cache_data
@@ -96,10 +102,10 @@ with st.sidebar:
         st.info("Offline mode: rule-based summaries and reply templates.")
     st.divider()
     st.caption(f"Category model: {engine.a.get('category_model_name', 'n/a')}")
-    st.caption("Data: synthetic ShopNest tickets (see README).")
+    st.caption("Data: synthetic ShopNest tickets and real BANKING77 messages (see README).")
 
-tab_triage, tab_batch, tab_insights, tab_perf = st.tabs(
-    ["🔎 Triage a ticket", "📥 Batch triage", "📊 Support insights", "🧪 Model performance"])
+tab_triage, tab_real, tab_batch, tab_insights, tab_perf = st.tabs(
+    ["🔎 Triage a ticket", "🏦 Real bank messages", "📥 Batch triage", "📊 Support insights", "🧪 Model performance"])
 
 # ------------------------------------------------------------------ triage
 with tab_triage:
@@ -167,6 +173,46 @@ with tab_triage:
             st.error("Please enter the ticket text.")
         else:
             st.info("Pick an example or paste a ticket, then press **Analyze ticket**.")
+
+# ------------------------------------------------------------------ real customer messages
+REAL_EXAMPLES = ["I still have not received my new card, I ordered over a week ago.",
+                 "Why was I charged twice for the same payment?",
+                 "My phone was stolen, what should I do about the app?",
+                 "Is there a fee if I top up with a foreign card?",
+                 "It is not working and I am upset",
+                 "Do you sell running shoes in size 9?"]
+with tab_real:
+    st.write("This model is trained and tested on **real messages** from bank customers (BANKING77, 77 intents). "
+             "It answers when it is confident and hands the rest to a person.")
+    pick = st.selectbox("Load a message", ["(write your own)", *REAL_EXAMPLES], index=1)
+    message = st.text_area("Customer message", "" if pick.startswith("(") else pick, height=80)
+    intents = load_intents()
+    if message.strip():
+        p = intents.predict([message])[0]
+        c1, c2, c3 = st.columns([2, 1, 2])
+        c1.metric("Intent", real_intents.readable(p.intent))
+        c2.metric("Confidence", f"{p.confidence:.0%}")
+        c3.metric("Decision", "👤 Send to a person" if p.needs_human else "🤖 Handle automatically")
+        st.caption("Next best: " + ", ".join(real_intents.readable(a) for a in p.alternatives)
+                   + f". Messages under {intents.threshold:.0%} confidence go to a person.")
+    if real_intents.REPORT_PATH.exists():
+        bm = json.loads(real_intents.REPORT_PATH.read_text())
+        st.subheader("Results on 3,080 unseen real messages")
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Accuracy, all messages", f"{bm['accuracy']:.1%}")
+        k2.metric("Right intent in top 3", f"{bm['top3_accuracy']:.1%}")
+        k3.metric("Handled automatically", f"{bm['automated_share']:.0%}")
+        k4.metric("Accuracy when automated", f"{bm['automated_accuracy']:.1%}")
+        curve = pd.DataFrame(bm["curve"])
+        fig = px.line(curve, x="automated_share", y="accuracy", markers=True, hover_data=["min_confidence"],
+                      title="Trade-off: automate more, or be right more often",
+                      labels={"automated_share": "Share of messages handled automatically", "accuracy": "Accuracy",
+                              "min_confidence": "Minimum confidence"}, color_discrete_sequence=SERIES[:1])
+        fig.add_scatter(x=[bm["automated_share"]], y=[bm["automated_accuracy"]], mode="markers+text",
+                        text=["current setting"], textposition="bottom left", showlegend=False,
+                        marker=dict(size=13, color=SERIES[1]))
+        fig.update_layout(xaxis_tickformat=".0%", yaxis_tickformat=".0%")
+        st.plotly_chart(fig, use_container_width=True)
 
 # ------------------------------------------------------------------ batch
 with tab_batch:

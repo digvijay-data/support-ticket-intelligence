@@ -44,6 +44,12 @@ def capture_app(page, url: str) -> None:
     page.wait_for_timeout(1200)
     page.screenshot(path=OUT / "03_security_escalation.png")
 
+    page.set_viewport_size({"width": 1440, "height": 1150})
+    page.get_by_role("tab", name="🏦 Real bank messages").click()
+    page.wait_for_selector("text=Handled automatically", timeout=90_000)
+    page.wait_for_timeout(2500)
+    page.screenshot(path=OUT / "09_real_messages.png")
+
     page.set_viewport_size({"width": 1440, "height": 1750})
     page.get_by_role("tab", name="📥 Batch triage").click()
     page.get_by_role("button", name="Use 200 sample tickets").click()
